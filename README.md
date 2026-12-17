@@ -142,6 +142,34 @@ These cannot be settled in this repository and must be closed before the Conduit
 - **Tenant host.** Confirm with a live token, or with foundU, that `api.foundu.com.au` serves every tenant. foundU's docs also show per-platform subdomains; if tokens are per subdomain, every call here ends in the 302 to `/login`.
 - **Live checks.** The v3 approve-shifts filters sent as query parameters (above): confirm that a filter and `page=2` actually change the result; if they do not, foundU reads only the JSON body and both v3 tools must be dropped. Whether `filter_employees` (employee shifts) and `filter_roster_ids` (rosters) take comma-separated values or arrays (switch them to array form if a filter is ignored). The clock-log and qualification `order` wire names. Redaction against captured employee, positions, leave-ledger, approved-shift `costing`, and leave-applications `include=employee` payloads (check no HR, STP, contact, or custom-field attribute survives).
 
+## Verifying the image
+
+Release images on `ghcr.io/wyre-ai/foundu-mcp` are signed with
+[cosign](https://docs.sigstore.dev/cosign/overview/) keyless signing (Sigstore,
+GitHub OIDC) by the shared
+[release workflow](https://github.com/WYRE-AI/reusable-workflows#verifying-the-image).
+Releases published before signing was turned on are not signed.
+
+**cosign v3 or later is required.** Images are signed with cosign v3, which uses
+the new Sigstore bundle format; cosign v2 does not find the signature.
+
+Resolve the tag to a digest, then verify the digest:
+
+```bash
+IMAGE=ghcr.io/wyre-ai/foundu-mcp
+DIGEST=$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{json .Manifest.Digest}}' | tr -d '"')
+
+cosign verify "$IMAGE@$DIGEST" \
+  --certificate-identity-regexp '^https://github\.com/WYRE-AI/reusable-workflows/\.github/workflows/mcp-server-release\.yml@.+$' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-github-workflow-repository WYRE-AI/foundu-mcp \
+  --certificate-github-workflow-ref refs/heads/main \
+  --certificate-github-workflow-trigger push
+```
+
+Deploy by the `@sha256:...` digest, not a tag. Each release's workflow summary
+prints the digest and this command with the values filled in.
+
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
