@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Container image: digest-pinned `node:22-alpine`, `npm ci --ignore-scripts`, non-root user, `AUTH_MODE=gateway`.
 - Test runner on vitest 4.1.12 (clears the critical vitest/tinypool advisories); runtime dependency is only `@modelcontextprotocol/sdk`.
 - `server.json` declares the OCI package as `streamable-http` on `http://localhost:{MCP_HTTP_PORT}/mcp`, with the `X-Gateway-S2S` and `X-FoundU-Access-Token` headers and `CONDUIT_S2S_SECRET`, matching what the image runs (`MCP_TRANSPORT=http`, `AUTH_MODE=gateway`). It previously declared `stdio`, which the image does not speak by default.
+- Release images are now signed with cosign keyless signing (Sigstore, GitHub OIDC), by digest. The release workflow pin moves to `WYRE-AI/reusable-workflows@4c8ca03`, and the caller grants `actions: read` where it was missing. See "Verifying the image" in the README.
 
 ### Removed
 
